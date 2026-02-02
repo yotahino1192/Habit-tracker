@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Habit Tracker</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --panel:#121a2a;
+      --panel2:#0f1626;
+      --text:#e9eefc;
+      --muted:#aab6d8;
+      --line:#2a3653;
+      --accent:#7aa2ff;
+      --good:#35d39d;
+      --danger:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 20% 0%, rgba(122,162,255,.18), transparent 60%),
+                  radial-gradient(900px 600px at 90% 20%, rgba(53,211,157,.12), transparent 65%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding:22px 18px;
+      max-width:1100px;
+      margin:0 auto;
+      display:flex;
+      gap:14px;
+      align-items:flex-end;
+      justify-content:space-between;
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:.2px;
+    }
+    header .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 18px 28px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:16px;
+    }
+    @media (max-width: 920px){
+      .wrap{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.12);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size:14px;
+      color:var(--text);
+      letter-spacing:.2px;
+    }
+    .card .bd{ padding:14px; }
+
+    .row{display:flex; gap:10px; align-items:center;}
+    input[type="text"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,14,24,.65);
+      color:var(--text);
+      outline:none;
+    }
+    input[type="text"]::placeholder{color:rgba(170,182,216,.65)}
+    input[type="date"]{
+      padding:10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,14,24,.65);
+      color:var(--text);
+      outline:none;
+    }
+    button{
+      padding:10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(122,162,255,.16);
+      color:var(--text);
+      cursor:pointer;
+      transition:.15s transform, .15s opacity;
+      white-space:nowrap;
+    }
+    button:hover{opacity:.92}
+    button:active{transform: translateY(1px)}
+    .btn-ghost{
+      background: rgba(255,255,255,.06);
+    }
+    .btn-danger{
+      background: rgba(255,107,107,.14);
+      border-color: rgba(255,107,107,.25);
+    }
+
+    .habits{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:12px;
+    }
+    .habit-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,14,24,.55);
+    }
+    .habit-left{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width:0;
+    }
+    .chk{
+      width:18px;
+      height:18px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.15);
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+    }
+    .chk.on{
+      background: rgba(53,211,157,.18);
+      border-color: rgba(53,211,157,.5);
+    }
+    .chk svg{opacity:.0}
+    .chk.on svg{opacity:1}
+    .habit-name{
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size:13px;
+    }
+    .habit-actions{
+      display:flex;
+      gap:8px;
+      flex:0 0 auto;
+    }
+    .icon-btn{
+      width:34px;
+      height:34px;
+      border-radius: 12px;
+      display:grid;
+      place-items:center;
+      padding:0;
+    }
+    .muted{color:var(--muted); font-size:12px; line-height:1.35;}
+    .stats{
+      display:flex;
+      gap:10px;
+      align-items:stretch;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .pill{
+      padding:10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,14,24,.55);
+      min-width: 170px;
+      flex:1 1 auto;
+    }
+    .pill .k{color:var(--muted); font-size:11px;}
+    .pill .v{font-size:18px; margin-top:4px;}
+    .pill .v small{font-size:12px; color:var(--muted);}
+    .graph-wrap{
+      padding:10px 0 0;
+    }
+    canvas{
+      width:100%;
+      height:260px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,14,24,.45);
+      display:block;
+    }
+    .footer-actions{
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .hint{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(122,162,255,.08);
+      border: 1px solid rgba(122,162,255,.20);
+      color: rgba(233,238,252,.92);
+      font-size:12px;
+      line-height:1.45;
+    }
+    a{color:var(--accent)}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Habit Tracker</h1>
+      <div class="sub">習慣を追加して、日付ごとにチェック。達成率(%)を線グラフで可視化します（localStorage保存）。</div>
+    </div>
+    <div class="muted">1ファイル / HTML + CSS + JS</div>
+  </header>
+
+  <main class="wrap">
+    <!-- Left: habits & controls -->
+    <section class="card">
+      <div class="hd">
+        <h2>習慣の管理</h2>
+        <button class="btn-ghost" id="exportBtn" title="JSONを書き出し">Export</button>
+      </div>
+      <div class="bd">
+        <div class="row">
+          <input id="habitInput" type="text" placeholder="例: 走る / 読書 / ストレッチ" maxlength="60" />
+          <button id="addHabitBtn">追加</button>
+        </div>
+
+        <div class="habits" id="habitList"></div>
+
+        <div class="hint">
+          ✅ クリックでチェック切り替え / 🗑 削除（過去のグラフ整合性のため「非表示化」扱い）<br/>
+          日付ごとに達成率（チェック数 ÷ その日に有効な習慣数）を計算します。
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn-danger" id="resetBtn" title="全データ削除">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: daily + chart -->
+    <section class="card">
+      <div class="hd">
+        <h2>日付別チェック & グラフ</h2>
+        <div class="row">
+          <input id="datePicker" type="date" />
+          <button class="btn-ghost" id="todayBtn">今日</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="muted" id="dayLabel"></div>
+
+        <div class="stats">
+          <div class="pill">
+            <div class="k">今日の達成率</div>
+            <div class="v" id="todayRate">0<small>%</small></div>
+          </div>
+          <div class="pill">
+            <div class="k">チェック数 / 有効習慣数</div>
+            <div class="v" id="todayCounts">0 <small>/ 0</small></div>
+          </div>
+          <div class="pill">
+            <div class="k">表示期間</div>
+            <div class="v"><span id="windowDays">30</span><small>日</small></div>
+          </div>
+        </div>
+
+        <div class="graph-wrap">
+          <div class="muted" style="margin:12px 0 8px;">達成率(%)の推移（直近30日）</div>
+          <canvas id="chart" width="1200" height="520" aria-label="達成率の線グラフ"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ------------------------------
+    // Data model (localStorage)
+    // ------------------------------
+    const STORAGE_KEY = "habit_tracker_v1";
+
+    /** @typedef {{id:string,name:string,createdAt:string,deletedAt:string|null}} Habit */
+    /** @typedef {{habits:Habit[], checks:Record<string, Record<string, boolean>>, chartWindowDays:number}} State */
+
+    const defaultState = /** @type {State} */ ({
+      habits: [],
+      checks: {},
+      chartWindowDays: 30
+    });
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+
+        // basic validation/fallback
+        if(!parsed || typeof parsed !== "object") return structuredClone(defaultState);
+        parsed.habits = Array.isArray(parsed.habits) ? parsed.habits : [];
+        parsed.checks = parsed.checks && typeof parsed.checks === "object" ? parsed.checks : {};
+        parsed.chartWindowDays = Number.isFinite(parsed.chartWindowDays) ? parsed.chartWindowDays : 30;
+        return parsed;
+      }catch{
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ------------------------------
+    // Helpers
+    // ------------------------------
+    function pad2(n){ return String(n).padStart(2,"0"); }
+    function toISODate(d){
+      const y=d.getFullYear(), m=pad2(d.getMonth()+1), day=pad2(d.getDate());
+      return `${y}-${m}-${day}`;
+    }
+    function fromISODate(s){
+      // local time midnight
+      const [y,m,d] = s.split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+    function addDays(date, delta){
+      const d = new Date(date);
+      d.setDate(d.getDate()+delta);
+      return d;
+    }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+    function uid(){
+      return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    }
+
+    function isHabitActiveOnDate(habit, isoDate){
+      // Habit is active if createdAt <= date and (deletedAt is null or deletedAt > date)
+      return habit.createdAt <= isoDate && (habit.deletedAt === null || habit.deletedAt > isoDate);
+    }
+
+    function getActiveHabitsForDate(isoDate){
+      return state.habits.filter(h => isHabitActiveOnDate(h, isoDate));
+    }
+
+    function getChecksForDate(isoDate){
+      if(!state.checks[isoDate]) state.checks[isoDate] = {};
+      return state.checks[isoDate];
+    }
+
+    function getCompletionForDate(isoDate){
+      const active = getActiveHabitsForDate(isoDate);
+      const checks = getChecksForDate(isoDate);
+      let done = 0;
+      for(const h of active){
+        if(checks[h.id] === true) done++;
+      }
+      const total = active.length;
+      const rate = total === 0 ? 0 : (done / total) * 100;
+      return { done, total, rate };
+    }
+
+    // ------------------------------
+    // DOM
+    // ------------------------------
+    const habitInput = document.getElementById("habitInput");
+    const addHabitBtn = document.getElementById("addHabitBtn");
+    const habitList = document.getElementById("habitList");
+    const datePicker = document.getElementById("datePicker");
+    const todayBtn = document.getElementById("todayBtn");
+    const dayLabel = document.getElementById("dayLabel");
+    const todayRateEl = document.getElementById("todayRate");
+    const todayCountsEl = document.getElementById("todayCounts");
+    const resetBtn = document.getElementById("resetBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const windowDaysEl = document.getElementById("windowDays");
+
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+
+    // ------------------------------
+    // State
+    // ------------------------------
+    let state = loadState();
+    let selectedDate = toISODate(new Date());
+
+    // Initialize date picker
+    datePicker.value = selectedDate;
+
+    // ------------------------------
+    // Rendering
+    // ------------------------------
+    function render(){
+      saveState();
+      windowDaysEl.textContent = String(state.chartWindowDays);
+
+      // label
+      const d = fromISODate(selectedDate);
+      const weekday = ["日","月","火","水","木","金","土"][d.getDay()];
+      dayLabel.textContent = `${selectedDate}（${weekday}）のチェック`;
+
+      // stats
+      const {done,total,rate} = getCompletionForDate(selectedDate);
+      todayRateEl.innerHTML = `${Math.round(rate)}<small>%</small>`;
+      todayCountsEl.innerHTML = `${done} <small>/ ${total}</small>`;
+
+      // habit checklist for selected date
+      renderHabitList();
+
+      // chart
+      drawChart();
+    }
+
+    function renderHabitList(){
+      habitList.innerHTML = "";
+
+      const active = getActiveHabitsForDate(selectedDate);
+      const checks = getChecksForDate(selectedDate);
+
+      if(active.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.style.padding = "10px 2px";
+        empty.textContent = "まだ習慣がありません。左上から追加してください。";
+        habitList.appendChild(empty);
+        return;
+      }
+
+      for(const h of active){
+        const item = document.createElement("div");
+        item.className = "habit-item";
+
+        const left = document.createElement("div");
+        left.className = "habit-left";
+
+        const box = document.createElement("div");
+        box.className = "chk" + (checks[h.id] ? " on" : "");
+        box.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+
+        const name = document.createElement("div");
+        name.className = "habit-name";
+        name.textContent = h.name;
+
+        left.appendChild(box);
+        left.appendChild(name);
+
+        // click toggle (whole left side)
+        left.style.cursor = "pointer";
+        left.addEventListener("click", () => toggleCheck(h.id));
+
+        const actions = document.createElement("div");
+        actions.className = "habit-actions";
+
+        const del = document.createElement("button");
+        del.className = "icon-btn btn-danger";
+        del.title = "削除";
+        del.innerHTML = "🗑";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteHabit(h.id);
+        });
+
+        actions.appendChild(del);
+
+        item.appendChild(left);
+        item.appendChild(actions);
+
+        habitList.appendChild(item);
+      }
+    }
+
+    // ------------------------------
+    // Actions
+    // ------------------------------
+    function addHabit(){
+      const name = habitInput.value.trim();
+      if(!name) return;
+
+      const today = toISODate(new Date());
+      const habit = /** @type {Habit} */ ({
+        id: uid(),
+        name,
+        createdAt: today,
+        deletedAt: null
+      });
+
+      state.habits.push(habit);
+      habitInput.value = "";
+      render();
+    }
+
+    function deleteHabit(habitId){
+      // Soft-delete: keep history consistency for past dates
+      const h = state.habits.find(x => x.id === habitId);
+      if(!h) return;
+
+      const today = toISODate(new Date());
+      // If habit was created today and you delete today, it will not count for today or future.
+      h.deletedAt = today;
+
+      // Optional: also remove its check on selectedDate to keep UI clean
+      const checks = getChecksForDate(selectedDate);
+      delete checks[habitId];
+
+      render();
+    }
+
+    function toggleCheck(habitId){
+      const checks = getChecksForDate(selectedDate);
+      checks[habitId] = !checks[habitId];
+      render();
+    }
+
+    function resetAll(){
+      if(!confirm("全データを削除します。よろしいですか？")) return;
+      state = structuredClone(defaultState);
+      selectedDate = toISODate(new Date());
+      datePicker.value = selectedDate;
+      render();
+    }
+
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "habit-tracker-data.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ------------------------------
+    // Chart (canvas)
+    // ------------------------------
+    function drawChart(){
+      // Handle HiDPI
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(600, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Gather data points (last N days ending at selectedDate)
+      const N = clamp(state.chartWindowDays, 7, 120);
+      const end = fromISODate(selectedDate);
+      const start = addDays(end, -(N-1));
+
+      const points = [];
+      for(let i=0;i<N;i++){
+        const d = addDays(start, i);
+        const iso = toISODate(d);
+        const {rate} = getCompletionForDate(iso);
+        points.push({ iso, rate });
+      }
+
+      // Clear
+      ctx.clearRect(0,0,w,h);
+
+      // Layout
+      const padL = 48, padR = 18, padT = 18, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Background grid
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.fillStyle = "rgba(233,238,252,0.92)";
+      ctx.font = "12px ui-sans-serif, system-ui";
+
+      // y grid (0,25,50,75,100)
+      const yTicks = [0,25,50,75,100];
+      for(const t of yTicks){
+        const y = padT + (1 - t/100) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(170,182,216,0.85)";
+        ctx.fillText(`${t}%`, 10, y + 4);
+      }
+
+      // x labels (sparse)
+      const labelCount = 5;
+      for(let i=0;i<labelCount;i++){
+        const idx = Math.round(i * (points.length-1) / (labelCount-1));
+        const x = padL + (idx / (points.length-1 || 1)) * plotW;
+
+        ctx.strokeStyle = "rgba(255,255,255,0.08)";
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        const iso = points[idx].iso;
+        const short = iso.slice(5); // MM-DD
+        ctx.fillStyle = "rgba(170,182,216,0.85)";
+        ctx.fillText(short, x - 18, padT + plotH + 22);
+      }
+
+      // If no habits at all, show message but still draw axes
+      const anyHabits = state.habits.some(h => h.deletedAt === null || true);
+      if(!anyHabits || points.every(p => p.rate === 0 && getCompletionForDate(p.iso).total === 0)){
+        ctx.fillStyle = "rgba(170,182,216,0.9)";
+        ctx.fillText("習慣がない日付は達成率 0%（分母=0）として表示されます。", padL, padT + 14);
+      }
+
+      // Line path
+      ctx.strokeStyle = "rgba(122,162,255,0.95)";
+      ctx.lineWidth = 2;
+
+      const toX = (i) => padL + (i / (points.length-1 || 1)) * plotW;
+      const toY = (rate) => padT + (1 - clamp(rate,0,100)/100) * plotH;
+
+      ctx.beginPath();
+      points.forEach((p,i)=>{
+        const x = toX(i);
+        const y = toY(p.rate);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      // Points
+      for(let i=0;i<points.length;i++){
+        const x = toX(i);
+        const y = toY(points[i].rate);
+        ctx.fillStyle = "rgba(53,211,157,0.95)";
+        ctx.beginPath();
+        ctx.arc(x,y,3,0,Math.PI*2);
+        ctx.fill();
+      }
+
+      // Title inside chart
+      ctx.fillStyle = "rgba(233,238,252,0.92)";
+      ctx.font = "13px ui-sans-serif, system-ui";
+      ctx.fillText("Completion Rate (%)", padL, padT - 4);
+    }
+
+    // ------------------------------
+    // Events
+    // ------------------------------
+    addHabitBtn.addEventListener("click", addHabit);
+    habitInput.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter") addHabit();
+    });
+
+    datePicker.addEventListener("change", ()=>{
+      selectedDate = datePicker.value || toISODate(new Date());
+      render();
+    });
+
+    todayBtn.addEventListener("click", ()=>{
+      selectedDate = toISODate(new Date());
+      datePicker.value = selectedDate;
+      render();
+    });
+
+    resetBtn.addEventListener("click", resetAll);
+    exportBtn.addEventListener("click", exportJSON);
+
+    window.addEventListener("resize", ()=>{
+      // re-draw chart on resize only (no heavy work)
+      drawChart();
+    });
+
+    // First render
+    render();
+  </script>
+</body>
+</html>
